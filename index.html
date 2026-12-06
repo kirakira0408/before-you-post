@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4338ca">
+  <meta name="description" content="See what your photo secretly reveals (GPS location, time, device, your name) and remove it before you post. Runs fully on your device.">
+  <title>Before You Post</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B7%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span aria-hidden="true">📷</span> <span data-i18n="appName"></span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">中文</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ms">BM</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-i18n="headline"></h1>
+      <p class="sub" data-i18n="sub"></p>
+
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*,.heic,.heif" multiple hidden>
+        <span class="btn primary big" data-i18n="choose"></span>
+        <span class="muted" data-i18n="drop"></span>
+      </label>
+
+      <div class="samples">
+        <span class="muted" data-i18n="trySample"></span>
+        <button type="button" class="chip" id="sampleRisky" data-i18n="sampleRisky"></button>
+        <button type="button" class="chip" id="sampleClean" data-i18n="sampleClean"></button>
+      </div>
+      <p class="privacy">🔒 <span data-i18n="privacy"></span></p>
+    </section>
+
+    <div id="bulk" class="bulk" hidden>
+      <button type="button" id="cleanAll" class="btn primary" data-i18n="cleanAll"></button>
+    </div>
+    <div id="results" class="results" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot"><p data-i18n="footer"></p></footer>
+
+  <script src="js/exif.js"></script>
+  <script src="js/risk.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
