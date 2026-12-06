@@ -241,8 +241,21 @@
   }
 
   // ---------- helpers for readers ----------
+  // XMP stores GPS as "3,10.7592N" (deg,min.decimal) or "3,10,45.5N" (deg,min,sec).
+  function xmpCoord(xmp, name) {
+    const m = new RegExp(`exif:${name}(?:="|>)\\s*([\\d.]+),([\\d.]+)(?:,([\\d.]+))?\\s*([NSEW])`, 'i').exec(xmp);
+    if (!m) return null;
+    let v = +m[1] + +m[2] / 60 + (m[3] ? +m[3] / 3600 : 0);
+    if (/[SW]/i.test(m[4])) v = -v;
+    return v;
+  }
+
   function gpsOf(meta) {
     const g = meta.tiff && meta.tiff.gps;
+    if ((!g || !Array.isArray(g.GPSLatitude) || !Array.isArray(g.GPSLongitude)) && meta.xmp) {
+      const lat = xmpCoord(meta.xmp, 'GPSLatitude'), lon = xmpCoord(meta.xmp, 'GPSLongitude');
+      if (lat !== null && lon !== null && !(lat === 0 && lon === 0)) return { lat, lon, source: 'xmp' };
+    }
     if (!g || !Array.isArray(g.GPSLatitude) || !Array.isArray(g.GPSLongitude)) return null;
     const dms = (a) => a[0] + (a[1] || 0) / 60 + (a[2] || 0) / 3600;
     let lat = dms(g.GPSLatitude), lon = dms(g.GPSLongitude);
