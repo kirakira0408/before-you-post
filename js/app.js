@@ -101,6 +101,37 @@
       <div class="f-why">💡 ${esc(tx.why)}</div></li>`;
   }
 
+  // Every field the browser actually received — for checking / screenshots.
+  function rawHTML(it) {
+    const m = it.meta || {};
+    const show = (v) => {
+      if (v instanceof Uint8Array) return `[${v.length} bytes]`;
+      if (Array.isArray(v)) return v.map((x) => (typeof x === 'number' ? +x.toFixed(6) : x)).join(', ');
+      if (typeof v === 'number') return String(+v.toFixed(6));
+      return String(v);
+    };
+    const rows = [
+      ['file', `${it.name} · ${Math.round((it.file.size || 0) / 1024)} KB · ${it.file.type || '?'}`],
+      ['format', m.format],
+      ['image', it.size ? `${it.size.w} × ${it.size.h}` : '-'],
+    ];
+    const tf = m.tiff;
+    if (!tf) rows.push(['EXIF', t('rawNone')]);
+    else {
+      for (const [block, obj] of [['IFD0', tf.ifd0], ['EXIF', tf.exif], ['GPS', tf.gps], ['IFD1', tf.ifd1]]) {
+        const keys = Object.keys(obj || {});
+        if (!keys.length) rows.push([block, '—']);
+        keys.forEach((k) => rows.push([`${block}.${k}`, show(obj[k])]));
+      }
+      rows.push(['thumbnail', tf.thumbnail ? `${tf.thumbnail.length} bytes` : '—']);
+    }
+    rows.push(['XMP', m.xmp ? `${m.xmp.length} chars${/GPS/i.test(m.xmp) ? ' (has GPS)' : ''}` : '—']);
+    rows.push(['IPTC', m.iptc ? 'yes' : '—']);
+    if (m.comments && m.comments.length) rows.push(['comments', m.comments.join(' | ')]);
+    if (m.errors && m.errors.length) rows.push(['errors', m.errors.join(' | ')]);
+    return `<table class="rawtable">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
+  }
+
   function renderItem(it) {
     const el = it.el;
     if (!el) return;
@@ -156,7 +187,9 @@
           <div class="fname">${esc(it.name)} <button type="button" class="icon-btn" data-act="remove" aria-label="remove">${esc(t('remove'))}</button></div>
         </div>
       </div>
-      ${r.count ? `<section><h3>${esc(t('spotTitle'))}</h3><ul class="findings">${r.findings.map(findingHTML).join('')}</ul></section>` : ''}
+      ${r.count || r.gpsNote ? `<section><h3>${esc(t('spotTitle'))}</h3>
+        ${r.gpsNote ? `<p class="note">ℹ️ ${esc(t(r.gpsNote === 'wiped' ? 'gpsWiped' : 'gpsMissing'))}</p>` : ''}
+        ${r.count ? `<ul class="findings">${r.findings.map(findingHTML).join('')}</ul>` : ''}</section>` : ''}
       ${previewHTML}
       <section>
         <h3>${esc(t('respondTitle'))}</h3>
@@ -176,6 +209,7 @@
         <details class="tips"><summary>${esc(t('tipsTitle'))}</summary>
           <ul><li>${esc(t('tipAndroid'))}</li><li>${esc(t('tipIphone'))}</li><li>${esc(t('tipShare'))}</li></ul>
         </details>
+        <details class="tips raw"><summary>${esc(t('rawTitle'))}</summary>${rawHTML(it)}</details>
       </section>`;
     setupCanvas(it);
   }
