@@ -112,7 +112,15 @@
     findings.sort((a, b) => SEVERITY[b.severity] - SEVERITY[a.severity]);
     const top = findings.length ? findings[0].severity : null;
     const level = top === 'high' ? 'red' : top === 'medium' ? 'yellow' : 'green';
-    return { level, findings, count: findings.length };
+
+    // Why is there no location? Phones often strip or zero it when a photo is picked for upload.
+    let gpsNote = null;
+    if (!gps) {
+      const g = t.gps || {};
+      if (Object.keys(g).length) gpsNote = 'wiped';                 // GPS block exists but is empty / zeroed
+      else if (Object.keys(i0).length || Object.keys(ex).length) gpsNote = 'missing'; // other EXIF kept, location removed
+    }
+    return { level, findings, count: findings.length, gpsNote };
   }
 
   return { analyze, nearestPlace, distanceKm, prettyDate };
