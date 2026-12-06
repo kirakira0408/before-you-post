@@ -93,6 +93,18 @@ test('reads EXIF inside a HEIC (meta/iinf/iloc) container', () => {
   assert.strictEqual(m.tiff.ifd0.Make, 'Apple');
 });
 
+test('GPS stored only in XMP is found', () => {
+  const g = Exif.gpsOf({ tiff: null, xmp: '<x:xmpmeta><rdf:Description exif:GPSLatitude="3,10.7592N" exif:GPSLongitude="101,42.3366E"/></x:xmpmeta>' });
+  assert.ok(g && Math.abs(g.lat - 3.17932) < 1e-4 && Math.abs(g.lon - 101.70561) < 1e-4, JSON.stringify(g));
+});
+test('phone-wiped location gives a clear note', () => {
+  const noGps = Exif.read(Exif.insertIntoJpeg(bareJpeg, Exif.buildExifSegment({ make: 'X', model: 'Y', dateTimeOriginal: '2026:01:01 10:00:00' })));
+  assert.strictEqual(Risk.analyze(noGps).gpsNote, 'missing');
+  const zeroed = Exif.read(Exif.insertIntoJpeg(bareJpeg, Exif.buildExifSegment({ make: 'X', lat: 0, lon: 0 })));
+  assert.strictEqual(Risk.analyze(zeroed).gpsNote, 'wiped');
+  assert.strictEqual(Risk.analyze(withAll).gpsNote, null);
+});
+
 console.log('Risk');
 test('full metadata -> red with GPS first', () => {
   const r = Risk.analyze(Exif.read(withAll));
